@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrthoCoder Pro | Enterprise Surgical Coding Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .sidebar-header i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .menu-item.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .card-icon.anatomy { background-color: #9b59b6; }
+        .card-icon.terminology { background-color: #3498db; }
+        .card-icon.bundling { background-color: #e74c3c; }
+        .card-icon.modifiers { background-color: #f39c12; }
+        .card-icon.rvus { background-color: #2ecc71; }
+        .card-icon.denials { background-color: #e67e22; }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .card-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .data-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .section-actions button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .section-actions button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 2px solid #eee;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+
+        .status-badge.warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #d35400;
+        }
+
+        .status-badge.danger {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+        }
+
+        /* Coding Tools */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .tool-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .tool-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Calculator Styles */
+        .calculator {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .calculator-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .input-group input, .input-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .calculator-results {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-item.total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        /* Search and Filter */
+        .search-box {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Decision Tree */
+        .decision-tree {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .tree-node {
+            margin: 15px 0;
+            padding: 15px;
+            border-left: 4px solid var(--secondary);
+            background-color: #f8f9fa;
+        }
+
+        .tree-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .tree-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tree-option {
+            background: var(--secondary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border: none;
+            transition: background-color 0.2s;
+        }
+
+        .tree-option:hover {
+            background: #2980b9;
+        }
+
+        .tree-result {
+            background: var(--success);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Checklist */
+        .checklist {
+            margin: 20px 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        .checklist-item input {
+            margin-right: 10px;
+        }
+
+        .checklist-item label {
+            flex: 1;
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success/Error Messages */
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .alert.error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border-left: 4px solid #c0392b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar-header h2, .menu-item span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .menu-item {
+                justify-content: center;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .tabs {
+                overflow-x: auto;
+            }
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+            .calculator-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, .header, .footer, .section-actions {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .data-section {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-bone"></i>
+            <h2>OrthoCoder Pro</h2>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-tab="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="menu-item" data-tab="anatomy">
+                <i class="fas fa-lungs"></i>
+                <span>Anatomy Reference</span>
+            </div>
+            <div class="menu-item" data-tab="terminology">
+                <i class="fas fa-book-medical"></i>
+                <span>Medical Terminology</span>
+            </div>
+            <div class="menu-item" data-tab="bundling">
+                <i class="fas fa-unlink"></i>
+                <span>Bundling Rules</span>
+            </div>
+            <div class="menu-item" data-tab="modifiers">
+                <i class="fas fa-tags"></i>
+                <span>Modifier Guide</span>
+            </div>
+            <div class="menu-item" data-tab="rvus">
+                <i class="fas fa-calculator"></i>
+                <span>RVU Calculator</span>
+            </div>
+            <div class="menu-item" data-tab="denials">
+                <i class="fas fa-ban"></i>
+                <span>Denial Management</span>
+            </div>
+            <div class="menu-item" data-tab="documentation">
+                <i class="fas fa-file-medical-alt"></i>
+                <span>Documentation QA</span>
+            </div>
+            <div class="menu-item" data-tab="scenarios">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Coding Scenarios</span>
+            </div>
+            <div class="menu-item" data-tab="resources">
+                <i class="fas fa-book"></i>
+                <span>Resources</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Orthopedic Surgery Coding By Farrukh Yaqoob</h1>
+            <div class="user-info">
+                <div class="user-avatar">FY</div>
+                <div>
+                    <div class="user-name">Farrukh Yaqoob</div>
+                    <div class="user-role">Medical Coding Specialist</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="card" data-modal="anatomy-modal">
+                    <div class="card-header">
+                        <div class="card-title">Anatomy Reference</div>
+                        <div class="card-icon anatomy">
+                            <i class="fas fa-lungs"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">42</div>
+                    <div class="card-description">Anatomic Structures Mapped</div>
+                </div>
+
+                <div class="card" data-modal="terminology-modal">
+                    <div class="card-header">
+                        <div class="card-title">Medical Terminology</div>
+                        <div class="card-icon terminology">
+                            <i class="fas fa-book-medical"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">156</div>
+                    <div class="card-description">Surgical Terms Defined</div>
+                </div>
+
+                <div class="card" data-modal="bundling-modal">
+                    <div class="card-header">
+                        <div class="card-title">NCCI Edits</div>
+                        <div class="card-icon bundling">
+                            <i class="fas fa-unlink"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">89</div>
+                    <div class="card-description">Active Bundling Rules</div>
+                </div>
+
+                <div class="card" data-modal="modifiers-modal">
+                    <div class="card-header">
+                        <div class="card-title">Modifier Guide</div>
+                        <div class="card-icon modifiers">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">24</div>
+                    <div class="card-description">Modifiers with Examples</div>
+                </div>
+
+                <div class="card" data-modal="rvus-modal">
+                    <div class="card-header">
+                        <div class="card-title">RVU Calculator</div>
+                        <div class="card-icon rvus">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">2025</div>
+                    <div class="card-description">Updated RVU Values</div>
+                </div>
+
+                <div class="card" data-modal="denials-modal">
+                    <div class="card-header">
+                        <div class="card-title">Denial Analytics</div>
+                        <div class="card-icon denials">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">12.4%</div>
+                    <div class="card-description">Appeal Success Rate</div>
+                </div>
+            </div>
+
+            <!-- Top CPT Codes Section -->
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Top 15 Orthopedic CPT Codes</div>
+                    <div class="section-actions">
+                        <button id="export-cpt">Export Data</button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="cpt-search" placeholder="Search CPT codes or procedures...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <table id="cpt-table">
+                    <thead>
+                        <tr>
+                            <th>CPT Code</th>
+                            <th>Procedure</th>
+                            <th>Global Days</th>
+                            <th>wRVU</th>
+                            <th>Bundling Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>27130</td>
+                            <td>Total Hip Arthroplasty</td>
+                            <td>90</td>
+                            <td>20.72</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>27447</td>
+                            <td>Total Knee Arthroplasty</td>
+                            <td>90</td>
+                            <td>21.62</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>29881</td>
+                            <td>Knee Arthroscopy, Meniscectomy</td>
+                            <td>0</td>
+                            <td>7.32</td>
+                            <td><span class="status-badge success">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td>29827</td>
+                            <td>Arthroscopic Rotator Cuff Repair</td>
+                            <td>90</td>
+                            <td>14.00</td>
+                            <td><span class="status-badge danger">High</span></td>
+                        </tr>
+                        <tr>
+                            <td>23472</td>
+                            <td>Total Shoulder Arthroplasty</td>
+                            <td>90</td>
+                            <td>18.45</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>22612</td>
+                            <td>Posterior Lumbar Fusion</td>
+                            <td>90</td>
+                            <td>28.27</td>
+                            <td><span class="status-badge danger">High</span></td>
+                        </tr>
+                        <tr>
+                            <td>63047</td>
+                            <td>Lumbar Laminectomy</td>
+                            <td>90</td>
+                            <td>16.50</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>25607</td>
+                            <td>ORIF Distal Radius Fracture</td>
+                            <td>90</td>
+                            <td>12.85</td>
+                            <td><span class="status-badge success">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td>27506</td>
+                            <td>ORIF Femoral Shaft Fracture</td>
+                            <td>90</td>
+                            <td>22.10</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>27792</td>
+                            <td>ORIF Ankle Fracture, Bimalleolar</td>
+                            <td>90</td>
+                            <td>15.75</td>
+                            <td><span class="status-badge success">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td>29888</td>
+                            <td>Arthroscopic ACL Reconstruction</td>
+                            <td>90</td>
+                            <td>18.20</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td>29806</td>
+                            <td>Shoulder Arthroscopy, Capsulorrhaphy</td>
+                            <td>90</td>
+                            <td>13.45</td>
+                            <td><span class="status-badge danger">High</span></td>
+                        </tr>
+                        <tr>
+                            <td>20680</td>
+                            <td>Removal of Implant</td>
+                            <td>10</td>
+                            <td>5.25</td>
+                            <td><span class="status-badge success">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td>29823</td>
+                            <td>Arthroscopic Extensive Debridement</td>
+                            <td>0</td>
+                            <td>8.75</td>
+                            <td><span class="status-badge danger">High</span></td>
+                        </tr>
+                        <tr>
+                            <td>29826</td>
+                            <td>Arthroscopic Subacromial Decompression</td>
+                            <td>0</td>
+                            <td>7.90</td>
+                            <td><span class="status-badge warning">Medium</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Coding Tools Section -->
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Coding Tools & Resources</div>
+                    <div class="section-actions">
+                        <button id="view-all-tools">View All Tools</button>
+                    </div>
+                </div>
+                <div class="tools-grid">
+                    <div class="tool-card" data-modal="cpt-lookup-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="tool-title">CPT Code Lookup</div>
+                        <div class="tool-description">Search and verify CPT codes with descriptions and guidelines</div>
+                    </div>
+                    <div class="tool-card" data-modal="rvu-calculator-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div class="tool-title">RVU Calculator</div>
+                        <div class="tool-description">Calculate reimbursement based on current year RVUs</div>
+                    </div>
+                    <div class="tool-card" data-modal="op-report-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-file-medical-alt"></i>
+                        </div>
+                        <div class="tool-title">Op Report Analyzer</div>
+                        <div class="tool-description">AI-powered analysis of operative reports for coding accuracy</div>
+                    </div>
+                    <div class="tool-card" data-modal="ncci-checker-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="tool-title">NCCI Edit Checker</div>
+                        <div class="tool-description">Verify code pair bundling rules and modifier eligibility</div>
+                    </div>
+                    <div class="tool-card" data-modal="modifier-advisor-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div class="tool-title">Modifier Advisor</div>
+                        <div class="tool-description">Get recommendations for proper modifier usage</div>
+                    </div>
+                    <div class="tool-card" data-modal="denial-analytics-modal">
+                        <div class="tool-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="tool-title">Denial Analytics</div>
+                        <div class="tool-description">Track and analyze denial patterns and appeal success rates</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Denials Section -->
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Common Coding Denials & Solutions</div>
+                    <div class="section-actions">
+                        <button id="view-denial-report">View Denial Report</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Denial Type</th>
+                            <th>Root Cause</th>
+                            <th>Resolution Strategy</th>
+                            <th>Success Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unbundled CPTs</td>
+                            <td>NCCI edit violation</td>
+                            <td>Apply correct modifier with documentation</td>
+                            <td>87%</td>
+                        </tr>
+                        <tr>
+                            <td>Modifier Misuse</td>
+                            <td>Incorrect modifier application</td>
+                            <td>Use X{EPSU} modifiers for specificity</td>
+                            <td>92%</td>
+                        </tr>
+                        <tr>
+                            <td>Medical Necessity</td>
+                            <td>ICD-10 mismatch with CPT</td>
+                            <td>Align diagnosis with LCD/NCD policies</td>
+                            <td>78%</td>
+                        </tr>
+                        <tr>
+                            <td>Global Period Overlap</td>
+                            <td>Service within another procedure's global</td>
+                            <td>Apply modifier 78/79 as appropriate</td>
+                            <td>95%</td>
+                        </tr>
+                        <tr>
+                            <td>Documentation Insufficient</td>
+                            <td>Incomplete operative report</td>
+                            <td>Request surgeon addendum with specifics</td>
+                            <td>82%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Anatomy Tab -->
+        <div id="anatomy" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Orthopedic Anatomy Reference</div>
+                </div>
+                <div class="tabs" id="anatomy-tabs">
+                    <div class="tab active" data-anatomy-tab="hip">Hip & Pelvis</div>
+                    <div class="tab" data-anatomy-tab="knee">Knee</div>
+                    <div class="tab" data-anatomy-tab="shoulder">Shoulder</div>
+                    <div class="tab" data-anatomy-tab="spine">Spine</div>
+                    <div class="tab" data-anatomy-tab="hand">Hand & Wrist</div>
+                    <div class="tab" data-anatomy-tab="foot">Foot & Ankle</div>
+                </div>
+                
+                <div class="tab-content active" id="hip-anatomy">
+                    <h3>Hip & Pelvis Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Femoral head/neck, acetabulum, labrum, capsule, iliopsoas, gluteal tendons</p>
+                    <p><strong>Common Surgeries:</strong></p>
+                    <ul>
+                        <li>Arthroplasty (CPT 27130, 27132 revision)</li>
+                        <li>ORIF acetabular fracture (27226–27228)</li>
+                        <li>Hip arthroscopy (29860–29863)</li>
+                    </ul>
+                    <p><strong>Coder Tip:</strong> Labral repair vs debridement matters (repair: 29916; debridement: 29861)</p>
+                </div>
+                
+                <div class="tab-content" id="knee-anatomy">
+                    <h3>Knee Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Femoral condyles, tibial plateau, patella, menisci, cruciate & collateral ligaments</p>
+                    <p><strong>Common Surgeries:</strong> Arthroscopy (29880, 29881, 29888), TKA (27447)</p>
+                    <p><strong>Coding Detail:</strong></p>
+                    <ul>
+                        <li>Meniscectomy: 1 compartment = 29881; both compartments = 29880</li>
+                        <li>ACL Reconstruction: 29888</li>
+                        <li>Lateral release: 29873 (distinct compartment if separate)</li>
+                    </ul>
+                </div>
+                
+                <div class="tab-content" id="shoulder-anatomy">
+                    <h3>Shoulder Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Glenohumeral joint, rotator cuff (SITS), acromion, labrum, biceps tendon</p>
+                    <p><strong>Common Surgeries:</strong> Arthroscopy (29822–29828), Arthroplasty (23472)</p>
+                    <p><strong>Coding Detail:</strong></p>
+                    <ul>
+                        <li>Rotator Cuff Repair: 29827 (arthroscopic)</li>
+                        <li>Subacromial Decompression: 29826 (often bundled with 29827)</li>
+                        <li>Biceps Tenodesis: 29828 (separate procedure)</li>
+                    </ul>
+                </div>
+                
+                <div class="tab-content" id="spine-anatomy">
+                    <h3>Spine Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Vertebrae, lamina, disc, facet joints, neural foramina</p>
+                    <p><strong>Common Surgeries:</strong> Decompression (63047), Fusion (22612, 22633)</p>
+                    <p><strong>Coding Detail:</strong></p>
+                    <ul>
+                        <li>Laminectomy + Fusion same level = bundled</li>
+                        <li>Separate levels may require modifier 59</li>
+                        <li>Instrumentation reported separately with add-on codes</li>
+                    </ul>
+                </div>
+                
+                <div class="tab-content" id="hand-anatomy">
+                    <h3>Hand & Wrist Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Carpal bones, metacarpals, flexor/extensor tendons, median/ulnar nerves</p>
+                    <p><strong>Common Surgeries:</strong> ORIF (25607), Arthroplasty (25447), Nerve procedures (64718)</p>
+                    <p><strong>Coding Detail:</strong></p>
+                    <ul>
+                        <li>Laterality (RT/LT) critical for all procedures</li>
+                        <li>Finger-specific coding (26535, 26540)</li>
+                        <li>Multiple sites may need modifier XS</li>
+                    </ul>
+                </div>
+                
+                <div class="tab-content" id="foot-anatomy">
+                    <h3>Foot & Ankle Anatomy</h3>
+                    <p><strong>Key Structures:</strong> Tarsal bones, metatarsals, Achilles tendon, plantar fascia</p>
+                    <p><strong>Common Surgeries:</strong> Achilles repair (27687), Bunionectomy (28285), ORIF ankle (27792)</p>
+                    <p><strong>Coding Detail:</strong></p>
+                    <ul>
+                        <li>Multiple sites in same foot may need modifier XS</li>
+                        <li>Separate procedures for each ray/metatarsal</li>
+                        <li>Tendon transfers coded separately</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Terminology Tab -->
+        <div id="terminology" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Medical Terminology & Documentation Language</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Term</th>
+                            <th>Meaning / Coding Impact</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Excision</strong></td>
+                            <td>Entire removal of structure/tissue</td>
+                            <td>"Excision of ganglion cyst" → 25111</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Debridement</strong></td>
+                            <td>Removal of necrotic/infected tissue; extent matters</td>
+                            <td>"Extensive debridement" → may justify 29823 if distinct from repair</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Repair</strong></td>
+                            <td>Restoration of tissue integrity</td>
+                            <td>"Repair of torn supraspinatus tendon" → 29827</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Revision</strong></td>
+                            <td>Correction of prior failed implant</td>
+                            <td>"Revision TKA for loosened components" → 27486</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reconstruction</strong></td>
+                            <td>Major rebuilding, often with grafts</td>
+                            <td>"ACL reconstruction using autograft" → 29888</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ORIF</strong></td>
+                            <td>Open Reduction Internal Fixation — open approach, hardware placement</td>
+                            <td>"ORIF distal radius" → 25607</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Closed Reduction</strong></td>
+                            <td>Manipulation without open surgery</td>
+                            <td>"Closed reduction under anesthesia" → 25600</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fusion</strong></td>
+                            <td>Arthrodesis of joint; specify level and approach</td>
+                            <td>"Posterior lumbar fusion L4–L5" → 22612</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Arthroplasty</strong></td>
+                            <td>Joint replacement; primary vs revision critical</td>
+                            <td>"Total hip arthroplasty" → 27130</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Arthroscopy</strong></td>
+                            <td>Endoscopic procedure; diagnostic or surgical</td>
+                            <td>"Arthroscopic meniscectomy" → 29881</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>Surgeon Phrases to Clarify</h3>
+                    <ul>
+                        <li><strong>"Cleaned up rotator cuff tear"</strong> → Ask: Was it debridement (29823) or repair (29827)?</li>
+                        <li><strong>"Performed decompression"</strong> → Clarify: Subacromial (29826) or spinal (63047)?</li>
+                        <li><strong>"Removed loose body"</strong> → Size and location determine if separately billable.</li>
+                        <li><strong>"Repaired meniscus"</strong> → Specify: Repair (29882) vs meniscectomy (29881)?</li>
+                        <li><strong>"Stabilized shoulder"</strong> → Clarify: Capsulorrhaphy (29806) vs labral repair (29807)?</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bundling Rules Tab -->
+        <div id="bundling" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Bundling & Unbundling of CPTs (NCCI Rules)</div>
+                </div>
+                
+                <h3>NCCI Basics</h3>
+                <p><strong>Column 1/Column 2 Edits:</strong> If two CPTs have an edit, the Column 2 code is bundled unless distinct.</p>
+                <p><strong>Modifier Indicators:</strong></p>
+                <ul>
+                    <li><strong>"0"</strong> = never unbundle</li>
+                    <li><strong>"1"</strong> = may unbundle with modifier (if documentation supports)</li>
+                    <li><strong>"9"</strong> = edit deleted</li>
+                </ul>
+                
+                <h3 style="margin-top: 30px;">Common Orthopedic Bundling Scenarios</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CPT Pair</th>
+                            <th>Description</th>
+                            <th>NCCI Edit</th>
+                            <th>Unbundle Possible?</th>
+                            <th>Documentation Required</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>29827 + 29826</td>
+                            <td>Rotator cuff repair + decompression</td>
+                            <td>1</td>
+                            <td>Rarely</td>
+                            <td>Must be separate, distinct pathology in another anatomic region</td>
+                        </tr>
+                        <tr>
+                            <td>29827 + 29823</td>
+                            <td>Cuff repair + extensive debridement</td>
+                            <td>1</td>
+                            <td>Sometimes</td>
+                            <td>Distinct compartment/site; must document separately</td>
+                        </tr>
+                        <tr>
+                            <td>29880 + 29888</td>
+                            <td>Meniscectomy + ACL reconstruction</td>
+                            <td>0</td>
+                            <td>No</td>
+                            <td>Meniscectomy included</td>
+                        </tr>
+                        <tr>
+                            <td>22612 + 63047</td>
+                            <td>Fusion + decompression</td>
+                            <td>1</td>
+                            <td>Yes</td>
+                            <td>Only if performed at separate spinal levels</td>
+                        </tr>
+                        <tr>
+                            <td>27130 + 27091</td>
+                            <td>Hip arthroplasty + debridement</td>
+                            <td>0</td>
+                            <td>No</td>
+                            <td>Included in same operative field</td>
+                        </tr>
+                        <tr>
+                            <td>25607 + 25111</td>
+                            <td>ORIF distal radius + excision wrist ganglion</td>
+                            <td>1</td>
+                            <td>Yes</td>
+                            <td>Must be separate incision/site</td>
+                        </tr>
+                        <tr>
+                            <td>29806 + 29827</td>
+                            <td>Shoulder stabilization + cuff repair</td>
+                            <td>1</td>
+                            <td>Sometimes</td>
+                            <td>Separate pathology; clear documentation needed</td>
+                        </tr>
+                        <tr>
+                            <td>20680 + 25607</td>
+                            <td>Hardware removal + new ORIF same site</td>
+                            <td>0</td>
+                            <td>No</td>
+                            <td>Removal included when performed for revision at same site</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modifiers Tab -->
+        <div id="modifiers" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Modifier Guide & Decision Tree</div>
+                </div>
+                
+                <h3>Core Modifiers (Medicare-Recognized for Bundling/Unbundling)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Modifier</th>
+                            <th>Definition</th>
+                            <th>Appropriate Use</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>59</strong></td>
+                            <td>Distinct procedural service</td>
+                            <td>Separate site or encounter</td>
+                            <td>29823-59 for separate compartment knee</td>
+                        </tr>
+                        <tr>
+                            <td><strong>XE</strong></td>
+                            <td>Separate encounter</td>
+                            <td>Different session same day</td>
+                            <td>Two separate surgeries same day</td>
+                        </tr>
+                        <tr>
+                            <td><strong>XS</strong></td>
+                            <td>Separate structure</td>
+                            <td>Different anatomical site</td>
+                            <td>25607-XS and 25609 (radius & ulna)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>XP</strong></td>
+                            <td>Separate practitioner</td>
+                            <td>Different provider same day</td>
+                            <td>Surgeon vs. consultant</td>
+                        </tr>
+                        <tr>
+                            <td><strong>XU</strong></td>
+                            <td>Unusual non-overlapping service</td>
+                            <td>Different methodology</td>
+                            <td>Arthroscopic + open different techniques</td>
+                        </tr>
+                        <tr>
+                            <td><strong>78</strong></td>
+                            <td>Return to OR during global period, related</td>
+                            <td>Complication same site</td>
+                            <td>Hematoma evacuation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>79</strong></td>
+                            <td>Unrelated procedure during global period</td>
+                            <td>New problem</td>
+                            <td>Wrist fracture during hip global</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="decision-tree" style="margin-top: 30px;">
+                    <h3>Modifier 59 Decision Tree</h3>
+                    <div class="tree-node">
+                        <div class="tree-question">Step 1: Are services on the same date?</div>
+                        <div class="tree-options">
+                            <button class="tree-option" data-step="1" data-answer="yes">Yes</button>
+                            <button class="tree-option" data-step="1" data-answer="no">No</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" id="step2" style="display: none;">
+                        <div class="tree-question">Step 2: Same anatomic site or compartment?</div>
+                        <div class="tree-options">
+                            <button class="tree-option" data-step="2" data-answer="yes">Yes</button>
+                            <button class="tree-option" data-step="2" data-answer="no">No</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" id="step3" style="display: none;">
+                        <div class="tree-question">Step 3: Separate incision or lesion?</div>
+                        <div class="tree-options">
+                            <button class="tree-option" data-step="3" data-answer="yes">Yes</button>
+                            <button class="tree-option" data-step="3" data-answer="no">No</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" id="step4" style="display: none;">
+                        <div class="tree-question">Step 4: Same surgeon?</div>
+                        <div class="tree-options">
+                            <button class="tree-option" data-step="4" data-answer="yes">Yes</button>
+                            <button class="tree-option" data-step="4" data-answer="no">No</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" id="step5" style="display: none;">
+                        <div class="tree-question">Step 5: Different session?</div>
+                        <div class="tree-options">
+                            <button class="tree-option" data-step="5" data-answer="yes">Yes</button>
+                            <button class="tree-option" data-step="5" data-answer="no">No</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-result" id="result">
+                        <!-- Result will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RVU Calculator Tab -->
+        <div id="rvus" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">RVU Calculator & Reimbursement Analysis</div>
+                </div>
+                
+                <div class="calculator">
+                    <h3>RVU Calculator</h3>
+                    <p>Calculate reimbursement based on current year RVUs and conversion factors.</p>
+                    
+                    <div class="calculator-inputs">
+                        <div class="input-group">
+                            <label for="cpt-code">CPT Code</label>
+                            <select id="cpt-code">
+                                <option value="">Select CPT Code</option>
+                                <option value="27130" data-wrvu="20.72" data-pe="6.20" data-mp="2.00">27130 - Total Hip Arthroplasty</option>
+                                <option value="27447" data-wrvu="21.62" data-pe="6.50" data-mp="2.10">27447 - Total Knee Arthroplasty</option>
+                                <option value="29881" data-wrvu="7.32" data-pe="3.10" data-mp="0.60">29881 - Knee Arthroscopy, Meniscectomy</option>
+                                <option value="29827" data-wrvu="14.00" data-pe="4.80" data-mp="1.20">29827 - Rotator Cuff Repair</option>
+                                <option value="22612" data-wrvu="28.27" data-pe="8.50" data-mp="2.80">22612 - Posterior Lumbar Fusion</option>
+                                <option value="63047" data-wrvu="16.50" data-pe="5.20" data-mp="1.50">63047 - Lumbar Laminectomy</option>
+                                <option value="25607" data-wrvu="12.85" data-pe="4.10" data-mp="0.90">25607 - ORIF Distal Radius</option>
+                                <option value="27506" data-wrvu="22.10" data-pe="6.80" data-mp="2.20">27506 - ORIF Femoral Shaft</option>
+                                <option value="27792" data-wrvu="15.75" data-pe="5.00" data-mp="1.30">27792 - ORIF Ankle Fracture</option>
+                                <option value="29888" data-wrvu="18.20" data-pe="5.90" data-mp="1.80">29888 - ACL Reconstruction</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="conversion-factor">Conversion Factor</label>
+                            <input type="number" id="conversion-factor" value="33.29" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="modifier">Modifier Impact</label>
+                            <select id="modifier">
+                                <option value="1.0">No Modifier (100%)</option>
+                                <option value="0.5">Modifier 51 (50%)</option>
+                                <option value="1.5">Modifier 22 (150%)</option>
+                                <option value="1.0">Modifier 50 (100% per side)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button id="calculate-rvu" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Calculate RVU</button>
+                    
+                    <div class="calculator-results" id="rvu-results" style="display: none;">
+                        <h4>RVU Calculation Results</h4>
+                        <div class="result-item">
+                            <span>Work RVU (wRVU):</span>
+                            <span id="wrvu-result">0.00</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Practice Expense RVU (PE RVU):</span>
+                            <span id="pervu-result">0.00</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Malpractice RVU (MP RVU):</span>
+                            <span id="mprvu-result">0.00</span>
+                        </div>
+                        <div class="result-item total">
+                            <span>Total RVU:</span>
+                            <span id="total-rvu-result">0.00</span>
+                        </div>
+                        <div class="result-item total">
+                            <span>Estimated Payment:</span>
+                            <span id="payment-result">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>RVU Components Explained</h3>
+                    <p>Each CPT has three RVU components:</p>
+                    <ul>
+                        <li><strong>Work RVU (wRVU)</strong> — effort, skill, time, risk</li>
+                        <li><strong>Practice Expense (PE RVU)</strong> — overhead costs (facility vs non-facility differ)</li>
+                        <li><strong>Malpractice (MP RVU)</strong> — professional liability cost</li>
+                    </ul>
+                    
+                    <h4>Payment Formula:</h4>
+                    <p>Medicare Payment = (wRVU + PE RVU + MP RVU) × Conversion Factor</p>
+                    <p><em>2025 Conversion Factor (placeholder): $33.29 (check CMS for update)</em></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Denial Management Tab -->
+        <div id="denials" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Denial Management & Appeals</div>
+                </div>
+                
+                <h3>Common Orthopedic Coding Denials & Resolutions</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Denial Type</th>
+                            <th>Common Root Cause</th>
+                            <th>Resolution Strategy</th>
+                            <th>Success Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unbundled CPTs</td>
+                            <td>NCCI edit violation</td>
+                            <td>Apply correct modifier with documentation</td>
+                            <td>87%</td>
+                        </tr>
+                        <tr>
+                            <td>Modifier Misuse</td>
+                            <td>Incorrect modifier application</td>
+                            <td>Use X{EPSU} modifiers for specificity</td>
+                            <td>92%</td>
+                        </tr>
+                        <tr>
+                            <td>Medical Necessity</td>
+                            <td>ICD-10 mismatch with CPT</td>
+                            <td>Align diagnosis with LCD/NCD policies</td>
+                            <td>78%</td>
+                        </tr>
+                        <tr>
+                            <td>Global Period Overlap</td>
+                            <td>Service within another procedure's global</td>
+                            <td>Apply modifier 78/79 as appropriate</td>
+                            <td>95%</td>
+                        </tr>
+                        <tr>
+                            <td>Documentation Insufficient</td>
+                            <td>Incomplete operative report</td>
+                            <td>Request surgeon addendum with specifics</td>
+                            <td>82%</td>
+                        </tr>
+                        <tr>
+                            <td>Duplicate Billing</td>
+                            <td>Same CPT multiple times without justification</td>
+                            <td>Append modifier 59/XS for distinct site</td>
+                            <td>90%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>Appeals Letter Templates</h3>
+                    
+                    <div class="tabs">
+                        <div class="tab active" data-appeal-tab="ncci">NCCI Bundling Denial</div>
+                        <div class="tab" data-appeal-tab="modifier">Modifier Denial</div>
+                        <div class="tab" data-appeal-tab="necessity">Medical Necessity</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="ncci-appeal">
+                        <h4>Appeal for NCCI Bundling Denial</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0;">
+                            <p><strong>Subject:</strong> Reconsideration of Denial — Distinct Procedure Modifier 59</p>
+                            <p>Dear Claims Review Department,</p>
+                            <p>This claim was denied per NCCI bundling edits; however, the services performed were distinct.</p>
+                            <p><strong>Procedure(s):</strong> [Insert CPTs]</p>
+                            <p><strong>Date of Service:</strong> [Insert date]</p>
+                            <p><strong>Documentation Summary:</strong> The operative report indicates the procedures were performed on separate anatomic sites / compartments.</p>
+                            <p>Per CMS NCCI Policy Manual, Chapter I, Section E, distinct procedural services are separately reportable when documentation supports a different site or lesion.</p>
+                            <p>Attached: operative note excerpt highlighting separate compartments and pathology.</p>
+                            <p>We respectfully request claim reconsideration and payment for the unbundled service.</p>
+                            <p>Sincerely,<br>[Your Name, CPC, Title]</p>
+                        </div>
+                        <button class="copy-template" data-template="ncci" style="background-color: var(--secondary); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Copy Template</button>
+                    </div>
+                    
+                    <div class="tab-content" id="modifier-appeal">
+                        <h4>Appeal for Modifier Denial</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0;">
+                            <p><strong>Subject:</strong> Appeal — Modifier Application Review</p>
+                            <p>Dear Medical Review Team,</p>
+                            <p>The submitted claim for CPT [code] with modifier [modifier] was denied; however, this modifier is appropriate per CMS guidelines.</p>
+                            <p><strong>Documentation Summary:</strong> [Briefly describe distinct session/site/unrelated condition].</p>
+                            <p>Reference: CMS MLN Fact Sheet "Proper Use of Modifiers 59, XE, XS, XP, and XU."</p>
+                            <p>The operative note confirms that this was a distinct service as defined by CMS.</p>
+                            <p>Kindly reprocess this claim with modifier [modifier] applied.</p>
+                            <p>Thank you for your reconsideration.</p>
+                            <p>Regards,<br>[Name, Title]</p>
+                        </div>
+                        <button class="copy-template" data-template="modifier" style="background-color: var(--secondary); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Copy Template</button>
+                    </div>
+                    
+                    <div class="tab-content" id="necessity-appeal">
+                        <h4>Appeal for Medical Necessity Denial</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0;">
+                            <p><strong>Subject:</strong> Medical Necessity Appeal — [CPT Code]</p>
+                            <p>Dear Appeals Department,</p>
+                            <p>We are appealing the denial of CPT [code] for service rendered on [date] based on medical necessity.</p>
+                            <p><strong>Clinical Justification:</strong> The patient presented with [symptoms] and failed [conservative treatments]. Diagnostic imaging confirmed [pathology].</p>
+                            <p><strong>Documentation:</strong> The operative report details [specific findings and procedure performed].</p>
+                            <p>This procedure meets the criteria outlined in [payer's clinical policy bulletin or LCD/NCD] for medical necessity.</p>
+                            <p>Attached: Operative report, imaging results, and conservative treatment records.</p>
+                            <p>We respectfully request reconsideration and approval of this claim.</p>
+                            <p>Sincerely,<br>[Your Name, CPC, Title]</p>
+                        </div>
+                        <button class="copy-template" data-template="necessity" style="background-color: var(--secondary); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Copy Template</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation QA Tab -->
+        <div id="documentation" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Documentation QA & Op Report Analysis</div>
+                </div>
+                
+                <h3>Common Op-Report Documentation Mistakes & Corrections</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mistake</th>
+                            <th>Example of Faulty Language</th>
+                            <th>Corrected Example</th>
+                            <th>Coding Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Missing laterality</td>
+                            <td>"Knee arthroscopy performed"</td>
+                            <td>"Arthroscopic partial medial meniscectomy of left knee"</td>
+                            <td>Supports RT/LT modifiers</td>
+                        </tr>
+                        <tr>
+                            <td>No indication of compartments</td>
+                            <td>"Meniscus debrided"</td>
+                            <td>"Medial meniscectomy; lateral compartment intact"</td>
+                            <td>Supports 29881 vs 29880</td>
+                        </tr>
+                        <tr>
+                            <td>Ambiguous procedure description</td>
+                            <td>"Shoulder cleaned up"</td>
+                            <td>"Arthroscopic subacromial decompression and rotator cuff repair performed"</td>
+                            <td>Determines 29826 + 29827</td>
+                        </tr>
+                        <tr>
+                            <td>Missing separate site detail</td>
+                            <td>"Debridement performed after cuff repair"</td>
+                            <td>"Debridement of glenohumeral joint, separate from rotator cuff repair site"</td>
+                            <td>Allows modifier 59</td>
+                        </tr>
+                        <tr>
+                            <td>Missing implant details</td>
+                            <td>"ORIF distal radius performed"</td>
+                            <td>"ORIF distal radius using volar locking plate and screws"</td>
+                            <td>Ensures accurate device reporting</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>Pre-Bill QA Checklist</h3>
+                    <div class="checklist">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check1">
+                            <label for="check1">CPT selection matches op-note terminology and approach</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check2">
+                            <label for="check2">Diagnosis supports CPT per LCD/NCCI guidelines</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check3">
+                            <label for="check3">Laterality (RT/LT) correctly documented</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check4">
+                            <label for="check4">No global period conflicts</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check5">
+                            <label for="check5">Correct unbundling modifiers applied per NCCI edits</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check6">
+                            <label for="check6">Device-intensive CPTs include appropriate HCPCS codes</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check7">
+                            <label for="check7">Op-note includes pre/post DX, findings, implants, closure</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check8">
+                            <label for="check8">Surgeon signature and date present</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check9">
+                            <label for="check9">Separate incision/site details documented for modifiers 59/XS</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check10">
+                            <label for="check10">Medical necessity supported by documented pathology</label>
+                        </div>
+                    </div>
+                    <button id="reset-checklist" style="background-color: var(--gray); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Reset Checklist</button>
+                </div>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>Sample Operative Reports</h3>
+                    
+                    <div class="tabs">
+                        <div class="tab active" data-sample-tab="hip">Total Hip Arthroplasty</div>
+                        <div class="tab" data-sample-tab="knee">Knee Arthroscopy</div>
+                        <div class="tab" data-sample-tab="shoulder">Rotator Cuff Repair</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="hip-sample">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0; font-family: monospace; font-size: 0.9rem;">
+                            <p><strong>Procedure:</strong> Left Total Hip Arthroplasty (CPT 27130)</p>
+                            <p><strong>Setting:</strong> ASC</p>
+                            <p><strong>Surgeon:</strong> Dr. Jane Ortho, MD</p>
+                            <p><strong>Pre-op DX:</strong> Primary osteoarthritis, left hip (M16.12)</p>
+                            <p><strong>Post-op DX:</strong> Same</p>
+                            <p><strong>Anesthesia:</strong> General</p>
+                            <p><strong>Procedure:</strong></p>
+                            <p>Patient placed in lateral decubitus.</p>
+                            <p>Posterolateral approach used; femoral head exposed.</p>
+                            <p>Femoral head resected; acetabulum reamed and 54mm acetabular shell inserted with 3 screws.</p>
+                            <p>Femoral canal broached; size 12 stem implanted with 36mm head.</p>
+                            <p>Hip reduced; stability tested; excellent range of motion.</p>
+                            <p>Wound irrigated, hemostasis achieved.</p>
+                            <p>Capsule repaired, closure in layers.</p>
+                            <p><strong>EBL:</strong> 150 mL</p>
+                            <p><strong>Implants:</strong> Zimmer Biomet components (list by catalog #).</p>
+                            <p><strong>Specimens:</strong> Femoral head.</p>
+                            <p><strong>Disposition:</strong> To recovery in stable condition.</p>
+                            <p><strong>CPT:</strong> 27130</p>
+                            <p><strong>ICD-10:</strong> M16.12</p>
+                            <p><strong>Global:</strong> 90 days</p>
+                            <p><strong>Notes:</strong> Audit-ready—includes approach, implants, closure, laterality.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="knee-sample">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0; font-family: monospace; font-size: 0.9rem;">
+                            <p><strong>Procedure:</strong> Right Knee Arthroscopy with Partial Medial Meniscectomy (CPT 29881) and Extensive Debridement (29823-59)</p>
+                            <p><strong>Pre-op DX:</strong> Medial meniscal tear and synovitis, right knee (S83.241A, M65.861)</p>
+                            <p><strong>Anesthesia:</strong> General</p>
+                            <p><strong>Procedure:</strong></p>
+                            <p>Arthroscopic portals made (anterolateral, anteromedial).</p>
+                            <p>Diagnostic arthroscopy: complex tear medial meniscus; grade 2 chondromalacia; synovial hypertrophy anterior compartment.</p>
+                            <p>Partial medial meniscectomy performed using shaver.</p>
+                            <p>Extensive synovial debridement in patellofemoral compartment, distinct from meniscectomy site.</p>
+                            <p>Thorough irrigation, closure of portals.</p>
+                            <p><strong>EBL:</strong> Minimal</p>
+                            <p><strong>Disposition:</strong> Stable</p>
+                            <p><strong>CPTs:</strong> 29881, 29823-59</p>
+                            <p><strong>ICD-10:</strong> S83.241A, M65.861</p>
+                            <p><strong>Justification:</strong> Distinct anatomic compartments documented; modifier 59 justified.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="shoulder-sample">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 15px 0; font-family: monospace; font-size: 0.9rem;">
+                            <p><strong>Procedure:</strong> Arthroscopic Rotator Cuff Repair, Right Shoulder (CPT 29827)</p>
+                            <p><strong>Pre-op DX:</strong> Full-thickness rotator cuff tear, right shoulder (M75.121)</p>
+                            <p><strong>Anesthesia:</strong> Interscalene block + general</p>
+                            <p><strong>Procedure:</strong></p>
+                            <p>Standard posterior portal established. Diagnostic arthroscopy revealed full-thickness tear of supraspinatus tendon, 3cm in size, with 2cm retraction.</p>
+                            <p>Additional anterior and lateral portals established.</p>
+                            <p>Footprint prepared with burr. Three double-loaded suture anchors placed at articular margin.</p>
+                            <p>Tendon reduced and secured with mattress sutures. Excellent fixation achieved.</p>
+                            <p>Subacromial decompression performed for impingement.</p>
+                            <p>Portals closed with nylon sutures.</p>
+                            <p><strong>EBL:</strong> Minimal</p>
+                            <p><strong>Implants:</strong> Three 5.5mm bio-composite suture anchors</p>
+                            <p><strong>CPT:</strong> 29827</p>
+                            <p><strong>ICD-10:</strong> M75.121</p>
+                            <p><strong>Note:</strong> Subacromial decompression is bundled per NCCI; not separately reportable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coding Scenarios Tab -->
+        <div id="scenarios" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">Coding Decision Scenarios</div>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Scenario</th>
+                            <th>Correct CPT(s) & Modifiers</th>
+                            <th>ICD-10</th>
+                            <th>Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Arthroscopic partial medial meniscectomy, left knee</td>
+                            <td>29881-LT</td>
+                            <td>S83.242A</td>
+                            <td>Single compartment tear</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Arthroscopic medial + lateral meniscectomy</td>
+                            <td>29880-RT</td>
+                            <td>S83.241A, S83.242A</td>
+                            <td>Two compartments</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Rotator cuff repair + biceps tenodesis, right shoulder</td>
+                            <td>29827, 29828-59</td>
+                            <td>M75.121, M75.21</td>
+                            <td>Distinct structures</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>ORIF distal radius + excision ganglion cyst</td>
+                            <td>25607, 25111-XS</td>
+                            <td>S52.531A, M67.431</td>
+                            <td>Separate incisions</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Lumbar decompression L3-L4 + fusion L5-S1</td>
+                            <td>63047, 22612-59</td>
+                            <td>M48.061, M43.16</td>
+                            <td>Separate spinal levels</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Hardware removal + new ORIF same site</td>
+                            <td>25607 only</td>
+                            <td>S52.531A</td>
+                            <td>Removal included</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>Revision TKA with component exchange</td>
+                            <td>27486</td>
+                            <td>T84.033A, Z96.653</td>
+                            <td>Prior prosthesis</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>Arthroscopic cuff repair + subacromial decompression</td>
+                            <td>29827 only</td>
+                            <td>M75.121</td>
+                            <td>29826 bundled</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>Closed reduction nasal fracture in global period of wrist surgery</td>
+                            <td>21310-79</td>
+                            <td>S02.2XXA</td>
+                            <td>Unrelated site</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Post-op wound dehiscence evacuation during global</td>
+                            <td>10180-78</td>
+                            <td>T81.31XA</td>
+                            <td>Related, return to OR</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div id="resources" class="tab-content">
+            <div class="data-section">
+                <div class="section-header">
+                    <div class="section-title">References & Quick Links</div>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Title / Purpose</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CMS NCCI Policy Manual</td>
+                            <td>Bundling, modifier rules</td>
+                            <td><a href="https://www.cms.gov/medicare/coding/ncci" target="_blank">https://www.cms.gov/medicare/coding/ncci</a></td>
+                        </tr>
+                        <tr>
+                            <td>CMS Physician Fee Schedule Lookup</td>
+                            <td>RVUs, global days</td>
+                            <td><a href="https://www.cms.gov/medicare/physician-fee-schedule/search" target="_blank">https://www.cms.gov/medicare/physician-fee-schedule/search</a></td>
+                        </tr>
+                        <tr>
+                            <td>MLN Modifier Fact Sheet</td>
+                            <td>59, XE, XS, XP, XU definitions</td>
+                            <td><a href="https://www.cms.gov/Outreach-and-Education/MLN" target="_blank">https://www.cms.gov/Outreach-and-Education/MLN</a></td>
+                        </tr>
+                        <tr>
+                            <td>AAPC Orthopedic Coding Guide</td>
+                            <td>CPT/ICD-10 examples</td>
+                            <td><a href="https://www.aapc.com/" target="_blank">https://www.aapc.com/</a></td>
+                        </tr>
+                        <tr>
+                            <td>CPT Assistant (AMA)</td>
+                            <td>CPT guidance for ortho procedures</td>
+                            <td><a href="https://www.ama-assn.org/" target="_blank">https://www.ama-assn.org/</a></td>
+                        </tr>
+                        <tr>
+                            <td>CMS ASC Payment List</td>
+                            <td>Device-intensive & payable CPTs</td>
+                            <td><a href="https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/ASCPayment" target="_blank">https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/ASCPayment</a></td>
+                        </tr>
+                        <tr>
+                            <td>LCD/NCD Database</td>
+                            <td>Medical necessity policies</td>
+                            <td><a href="https://www.cms.gov/medicare-coverage-database" target="_blank">https://www.cms.gov/medicare-coverage-database</a></td>
+                        </tr>
+                        <tr>
+                            <td>OIG Compliance Program Guidance</td>
+                            <td>Audit & documentation standards</td>
+                            <td><a href="https://oig.hhs.gov/" target="_blank">https://oig.hhs.gov/</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="data-section" style="margin-top: 30px;">
+                    <h3>1-Page Cheat Sheet (Coder Quick View)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Area</th>
+                                <th>Quick Tip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Common CPTs</strong></td>
+                                <td>27130 (THA), 27447 (TKA), 29881 (Meniscectomy), 29827 (Cuff Repair), 25607 (ORIF Radius)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Global Periods</strong></td>
+                                <td>Major: 90 days (arthroplasty, fusion, ORIF); Minor: 0 days (arthroscopy)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Common Modifiers</strong></td>
+                                <td>59/XS – Separate site; 78 – Return to OR; 79 – Unrelated global; 24 – E/M unrelated global</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Key ICD-10 prefixes</strong></td>
+                                <td>M75–Shoulder, M16–Hip OA, S83–Knee injuries, S52–Forearm fractures</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bundling Rules</strong></td>
+                                <td>Always check NCCI edits; most arthroscopic debridement (29823) is bundled with repair codes unless different compartment</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RVU Formula</strong></td>
+                                <td>(wRVU + PE + MP) × Conversion Factor</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Top Denials</strong></td>
+                                <td>Modifier errors, missing laterality, NCCI violations, global overlaps</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fix Fast</strong></td>
+                                <td>Audit op-note → cite CMS/NCCI → correct modifier → appeal with evidence</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Documentation Must-Haves</strong></td>
+                                <td>Pre/post-op DX, laterality, compartments, implants, closure, surgeon signature</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Resources</strong></td>
+                                <td>CMS NCCI Manual, AAPC, AMA CPT Assistant, CMS PFS Lookup</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>LinkedIn: http://www.linkedin.com/in/farruhreal | © 2025 Medical Coding Solutions Inc. | CMS/NCCI/CPT 2025 Compliant</p>
+        </div>
+    </div>
+
+    <!-- Modal Windows -->
+    <div id="anatomy-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Anatomy Reference</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Comprehensive anatomical reference with detailed coding implications for all major orthopedic structures.</p>
+                <div class="tabs">
+                    <div class="tab active" data-modal-anatomy-tab="hip">Hip</div>
+                    <div class="tab" data-modal-anatomy-tab="knee">Knee</div>
+                    <div class="tab" data-modal-anatomy-tab="shoulder">Shoulder</div>
+                </div>
+                <div class="tab-content active" id="modal-hip-anatomy">
+                    <h3>Hip Anatomy Coding Guide</h3>
+                    <p>Key structures and their coding implications:</p>
+                    <ul>
+                        <li><strong>Femoral Head:</strong> Fractures (27236), AVN (27070)</li>
+                        <li><strong>Acetabulum:</strong> Fractures (27226-27228)</li>
+                        <li><strong>Labrum:</strong> Repair (29916), Debridement (29915)</li>
+                    </ul>
+                </div>
+                <div class="tab-content" id="modal-knee-anatomy">
+                    <h3>Knee Anatomy Coding Guide</h3>
+                    <p>Key structures and their coding implications:</p>
+                    <ul>
+                        <li><strong>Menisci:</strong> Repair (29882), Meniscectomy (29881)</li>
+                        <li><strong>ACL:</strong> Reconstruction (29888)</li>
+                        <li><strong>Cartilage:</strong> Chondroplasty (29877), Microfracture (29879)</li>
+                    </ul>
+                </div>
+                <div class="tab-content" id="modal-shoulder-anatomy">
+                    <h3>Shoulder Anatomy Coding Guide</h3>
+                    <p>Key structures and their coding implications:</p>
+                    <ul>
+                        <li><strong>Rotator Cuff:</strong> Repair (29827)</li>
+                        <li><strong>Labrum:</strong> Repair (29807)</li>
+                        <li><strong>Biceps:</strong> Tenodesis (29828), Tenotomy (29826)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cpt-lookup-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">CPT Code Lookup</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="cpt-modal-search" placeholder="Search CPT codes or descriptions...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div id="cpt-search-results" style="margin-top: 20px; max-height: 400px; overflow-y: auto;">
+                    <p>Enter a search term to find CPT codes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ncci-checker-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">NCCI Edit Checker</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label for="cpt1">Primary CPT Code</label>
+                        <input type="text" id="cpt1" placeholder="e.g., 29827">
+                    </div>
+                    <div class="input-group">
+                        <label for="cpt2">Secondary CPT Code</label>
+                        <input type="text" id="cpt2" placeholder="e.g., 29826">
+                    </div>
+                </div>
+                <button id="check-ncci" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Check NCCI Edit</button>
+                <div id="ncci-result" style="margin-top: 20px; padding: 15px; border-radius: 5px; display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="terminology-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Medical Terminology Reference</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Complete medical terminology reference with coding implications for orthopedic procedures.</p>
+                <p>For the full terminology guide, visit the Medical Terminology tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"terminology\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to Terminology Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bundling-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">NCCI Bundling Rules</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Complete NCCI bundling rules and scenarios for orthopedic coding.</p>
+                <p>For the full bundling guide, visit the Bundling Rules tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"bundling\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to Bundling Rules Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modifiers-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Modifier Guide</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Complete modifier reference with decision trees and examples.</p>
+                <p>For the full modifier guide, visit the Modifier Guide tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"modifiers\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to Modifier Guide Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rvus-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">RVU Calculator</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Interactive RVU calculator with current year values.</p>
+                <p>For the full calculator, visit the RVU Calculator tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"rvus\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to RVU Calculator Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="denials-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Denial Analytics</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Comprehensive denial tracking and analytics dashboard.</p>
+                <p>For the full denial management tools, visit the Denial Management tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"denials\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to Denial Management Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional modals for tool cards -->
+    <div id="rvu-calculator-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">RVU Calculator</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Interactive RVU calculator with current year values.</p>
+                <p>For the full calculator, visit the RVU Calculator tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"rvus\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to RVU Calculator Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="op-report-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Op Report Analyzer</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>AI-powered analysis of operative reports for coding accuracy.</p>
+                <div class="input-group">
+                    <label for="op-report-text">Paste Operative Report:</label>
+                    <textarea id="op-report-text" rows="10" placeholder="Paste the operative report text here..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"></textarea>
+                </div>
+                <button id="analyze-op-report" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Analyze Report</button>
+                <div id="op-report-analysis" style="margin-top: 20px; display: none;">
+                    <h4>Analysis Results:</h4>
+                    <div id="analysis-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modifier-advisor-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Modifier Advisor</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Get recommendations for proper modifier usage based on your scenario.</p>
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label for="primary-cpt">Primary CPT Code</label>
+                        <input type="text" id="primary-cpt" placeholder="e.g., 29827">
+                    </div>
+                    <div class="input-group">
+                        <label for="secondary-cpt">Secondary CPT Code (if any)</label>
+                        <input type="text" id="secondary-cpt" placeholder="e.g., 29826">
+                    </div>
+                    <div class="input-group">
+                        <label for="scenario">Scenario Description</label>
+                        <textarea id="scenario" rows="3" placeholder="Describe the surgical scenario..."></textarea>
+                    </div>
+                </div>
+                <button id="get-modifier-advice" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Get Modifier Advice</button>
+                <div id="modifier-advice" style="margin-top: 20px; display: none;">
+                    <h4>Modifier Recommendations:</h4>
+                    <div id="advice-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="denial-analytics-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Denial Analytics</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Track and analyze denial patterns and appeal success rates.</p>
+                <p>For comprehensive denial analytics, visit the Denial Management tab.</p>
+                <button onclick="document.querySelector('[data-tab=\"denials\"]').click()" style="background-color: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">Go to Denial Management Tab</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive CPT database
+        const cptDatabase = [
+            { code: '27130', description: 'Total Hip Arthroplasty', global: 90, wrvu: 20.72, pe: 6.20, mp: 2.00 },
+            { code: '27447', description: 'Total Knee Arthroplasty', global: 90, wrvu: 21.62, pe: 6.50, mp: 2.10 },
+            { code: '29881', description: 'Knee Arthroscopy, Meniscectomy', global: 0, wrvu: 7.32, pe: 3.10, mp: 0.60 },
+            { code: '29827', description: 'Arthroscopic Rotator Cuff Repair', global: 90, wrvu: 14.00, pe: 4.80, mp: 1.20 },
+            { code: '23472', description: 'Total Shoulder Arthroplasty', global: 90, wrvu: 18.45, pe: 5.90, mp: 1.80 },
+            { code: '22612', description: 'Posterior Lumbar Fusion', global: 90, wrvu: 28.27, pe: 8.50, mp: 2.80 },
+            { code: '63047', description: 'Lumbar Laminectomy', global: 90, wrvu: 16.50, pe: 5.20, mp: 1.50 },
+            { code: '25607', description: 'ORIF Distal Radius Fracture', global: 90, wrvu: 12.85, pe: 4.10, mp: 0.90 },
+            { code: '27506', description: 'ORIF Femoral Shaft Fracture', global: 90, wrvu: 22.10, pe: 6.80, mp: 2.20 },
+            { code: '27792', description: 'ORIF Ankle Fracture, Bimalleolar', global: 90, wrvu: 15.75, pe: 5.00, mp: 1.30 },
+            { code: '29888', description: 'Arthroscopic ACL Reconstruction', global: 90, wrvu: 18.20, pe: 5.90, mp: 1.80 },
+            { code: '29806', description: 'Shoulder Arthroscopy, Capsulorrhaphy', global: 90, wrvu: 13.45, pe: 4.50, mp: 1.10 },
+            { code: '20680', description: 'Removal of Implant', global: 10, wrvu: 5.25, pe: 2.10, mp: 0.40 },
+            { code: '29823', description: 'Arthroscopic Extensive Debridement', global: 0, wrvu: 8.75, pe: 3.50, mp: 0.70 },
+            { code: '29826', description: 'Arthroscopic Subacromial Decompression', global: 0, wrvu: 7.90, pe: 3.20, mp: 0.60 }
+        ];
+
+        // NCCI edits database
+        const ncciEdits = [
+            { cpt1: '29827', cpt2: '29826', modifier: '0', description: 'Decompression bundled with cuff repair' },
+            { cpt1: '29827', cpt2: '29823', modifier: '1', description: 'Debridement may be separate with modifier' },
+            { cpt1: '29880', cpt2: '29888', modifier: '0', description: 'Meniscectomy included in ACL reconstruction' },
+            { cpt1: '22612', cpt2: '63047', modifier: '1', description: 'Decompression separate if different levels' },
+            { cpt1: '27130', cpt2: '27091', modifier: '0', description: 'Debridement included in arthroplasty' }
+        ];
+
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+        });
+
+        function initializeDashboard() {
+            // Main tab functionality
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active menu item
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected tab content
+                    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                    const targetTab = document.getElementById(tabId);
+                    if (targetTab) {
+                        targetTab.classList.add('active');
+                    }
+                });
+            });
+
+            // Anatomy tabs functionality
+            document.querySelectorAll('#anatomy-tabs .tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-anatomy-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('#anatomy-tabs .tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected content
+                    document.querySelectorAll('#anatomy .tab-content').forEach(content => content.classList.remove('active'));
+                    const targetContent = document.getElementById(tabId + '-anatomy');
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Modal anatomy tabs
+            document.querySelectorAll('[data-modal-anatomy-tab]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-modal-anatomy-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('[data-modal-anatomy-tab]').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected content
+                    document.querySelectorAll('.modal-body .tab-content').forEach(content => content.classList.remove('active'));
+                    const targetContent = document.getElementById('modal-' + tabId + '-anatomy');
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Appeal template tabs
+            document.querySelectorAll('[data-appeal-tab]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-appeal-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('[data-appeal-tab]').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected content
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    const targetContent = document.getElementById(tabId + '-appeal');
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Sample report tabs
+            document.querySelectorAll('[data-sample-tab]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-sample-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('[data-sample-tab]').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected content
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    const targetContent = document.getElementById(tabId + '-sample');
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Card click to open modals
+            document.querySelectorAll('.card[data-modal]').forEach(card => {
+                card.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) {
+                        modal.style.display = 'flex';
+                    }
+                });
+            });
+
+            // Tool card click to open modals
+            document.querySelectorAll('.tool-card[data-modal]').forEach(tool => {
+                tool.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) {
+                        modal.style.display = 'flex';
+                    }
+                });
+            });
+
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+
+            // Close modal when clicking outside content
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            });
+
+            // CPT table search functionality
+            const cptSearch = document.getElementById('cpt-search');
+            if (cptSearch) {
+                cptSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#cpt-table tbody tr');
+                    
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+            }
+
+            // CPT modal search functionality
+            const cptModalSearch = document.getElementById('cpt-modal-search');
+            if (cptModalSearch) {
+                cptModalSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const resultsContainer = document.getElementById('cpt-search-results');
+                    
+                    if (!resultsContainer) return;
+                    
+                    if (searchTerm.length < 2) {
+                        resultsContainer.innerHTML = '<p>Enter at least 2 characters to search</p>';
+                        return;
+                    }
+                    
+                    const results = cptDatabase.filter(item => 
+                        item.code.includes(searchTerm) || 
+                        item.description.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    if (results.length === 0) {
+                        resultsContainer.innerHTML = '<p>No matching CPT codes found</p>';
+                        return;
+                    }
+                    
+                    let html = '<table style="width: 100%;"><thead><tr><th>CPT</th><th>Description</th><th>Global Days</th><th>wRVU</th></tr></thead><tbody>';
+                    
+                    results.forEach(item => {
+                        html += `<tr>
+                            <td><strong>${item.code}</strong></td>
+                            <td>${item.description}</td>
+                            <td>${item.global}</td>
+                            <td>${item.wrvu}</td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                    resultsContainer.innerHTML = html;
+                });
+            }
+
+            // NCCI checker functionality
+            const checkNcciButton = document.getElementById('check-ncci');
+            if (checkNcciButton) {
+                checkNcciButton.addEventListener('click', function() {
+                    const cpt1 = document.getElementById('cpt1').value;
+                    const cpt2 = document.getElementById('cpt2').value;
+                    const resultContainer = document.getElementById('ncci-result');
+                    
+                    if (!resultContainer) return;
+                    
+                    if (!cpt1 || !cpt2) {
+                        resultContainer.innerHTML = '<div class="alert error">Please enter both CPT codes</div>';
+                        resultContainer.style.display = 'block';
+                        return;
+                    }
+                    
+                    const edit = ncciEdits.find(e => 
+                        (e.cpt1 === cpt1 && e.cpt2 === cpt2) || 
+                        (e.cpt1 === cpt2 && e.cpt2 === cpt1)
+                    );
+                    
+                    if (edit) {
+                        let modifierText = '';
+                        let colorClass = '';
+                        
+                        if (edit.modifier === '0') {
+                            modifierText = 'Bundled - No modifier allowed';
+                            colorClass = 'alert error';
+                        } else {
+                            modifierText = 'May be unbundled with appropriate modifier';
+                            colorClass = 'alert success';
+                        }
+                        
+                        resultContainer.innerHTML = `<div class="${colorClass}">
+                            <strong>CPT ${cpt1} and ${cpt2}:</strong><br>
+                            ${edit.description}<br>
+                            <strong>Modifier Indicator:</strong> ${edit.modifier} - ${modifierText}
+                        </div>`;
+                    } else {
+                        resultContainer.innerHTML = '<div class="alert success">No NCCI edit found - Codes may be billed together</div>';
+                    }
+                    
+                    resultContainer.style.display = 'block';
+                });
+            }
+
+            // Export button functionality
+            const exportCptButton = document.getElementById('export-cpt');
+            if (exportCptButton) {
+                exportCptButton.addEventListener('click', function() {
+                    // Create CSV content
+                    let csvContent = "CPT Code,Procedure,Global Days,wRVU,Bundling Risk\n";
+                    
+                    document.querySelectorAll('#cpt-table tbody tr').forEach(row => {
+                        if (row.style.display !== 'none') {
+                            const cells = row.querySelectorAll('td');
+                            const cpt = cells[0].textContent;
+                            const procedure = cells[1].textContent;
+                            const global = cells[2].textContent;
+                            const wrvu = cells[3].textContent;
+                            const risk = cells[4].querySelector('.status-badge').textContent;
+                            
+                            csvContent += `"${cpt}","${procedure}","${global}","${wrvu}","${risk}"\n`;
+                        }
+                    });
+                    
+                    // Create and download file
+                    const blob = new Blob([csvContent], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.setAttribute('hidden', '');
+                    a.setAttribute('href', url);
+                    a.setAttribute('download', 'orthopedic_cpt_codes.csv');
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    // Show success message
+                    const alert = document.createElement('div');
+                    alert.className = 'alert success';
+                    alert.textContent = 'CPT data exported successfully!';
+                    alert.style.display = 'block';
+                    const sectionActions = document.querySelector('.section-actions');
+                    if (sectionActions) {
+                        sectionActions.appendChild(alert);
+                    }
+                    
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 3000);
+                });
+            }
+
+            // RVU Calculator
+            const calculateRvuButton = document.getElementById('calculate-rvu');
+            if (calculateRvuButton) {
+                calculateRvuButton.addEventListener('click', function() {
+                    const cptSelect = document.getElementById('cpt-code');
+                    const selectedOption = cptSelect.options[cptSelect.selectedIndex];
+                    
+                    if (!selectedOption.value) {
+                        alert('Please select a CPT code');
+                        return;
+                    }
+                    
+                    const wrvu = parseFloat(selectedOption.getAttribute('data-wrvu'));
+                    const pervu = parseFloat(selectedOption.getAttribute('data-pe'));
+                    const mprvu = parseFloat(selectedOption.getAttribute('data-mp'));
+                    const conversionFactor = parseFloat(document.getElementById('conversion-factor').value);
+                    const modifierImpact = parseFloat(document.getElementById('modifier').value);
+                    
+                    const totalRVU = (wrvu + pervu + mprvu) * modifierImpact;
+                    const estimatedPayment = totalRVU * conversionFactor;
+                    
+                    document.getElementById('wrvu-result').textContent = wrvu.toFixed(2);
+                    document.getElementById('pervu-result').textContent = pervu.toFixed(2);
+                    document.getElementById('mprvu-result').textContent = mprvu.toFixed(2);
+                    document.getElementById('total-rvu-result').textContent = totalRVU.toFixed(2);
+                    document.getElementById('payment-result').textContent = '$' + estimatedPayment.toFixed(2);
+                    
+                    document.getElementById('rvu-results').style.display = 'block';
+                });
+            }
+
+            // Modifier decision tree
+            document.querySelectorAll('.tree-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const step = this.getAttribute('data-step');
+                    const answer = this.getAttribute('data-answer');
+                    
+                    // Hide all steps after current
+                    for (let i = parseInt(step) + 1; i <= 5; i++) {
+                        const stepElement = document.getElementById('step' + i);
+                        if (stepElement) {
+                            stepElement.style.display = 'none';
+                        }
+                    }
+                    
+                    // Show next step if applicable
+                    if (step < 5) {
+                        const nextStep = document.getElementById('step' + (parseInt(step) + 1));
+                        if (nextStep) {
+                            nextStep.style.display = 'block';
+                        }
+                    }
+                    
+                    // Show result at the end
+                    if (step === '5') {
+                        const result = document.getElementById('result');
+                        if (result) {
+                            result.style.display = 'block';
+                            
+                            if (answer === 'yes') {
+                                result.innerHTML = '<strong>Result:</strong> Use modifier XE (Separate encounter)';
+                                result.style.backgroundColor = '#2ecc71';
+                            } else {
+                                result.innerHTML = '<strong>Result:</strong> Do not use modifier 59 - procedures are bundled';
+                                result.style.backgroundColor = '#e74c3c';
+                            }
+                        }
+                    }
+                });
+            });
+
+            // View all tools button
+            const viewAllToolsButton = document.getElementById('view-all-tools');
+            if (viewAllToolsButton) {
+                viewAllToolsButton.addEventListener('click', function() {
+                    document.querySelector('[data-tab="resources"]').click();
+                });
+            }
+
+            // View denial report button
+            const viewDenialReportButton = document.getElementById('view-denial-report');
+            if (viewDenialReportButton) {
+                viewDenialReportButton.addEventListener('click', function() {
+                    document.querySelector('[data-tab="denials"]').click();
+                });
+            }
+
+            // Reset checklist button
+            const resetChecklistButton = document.getElementById('reset-checklist');
+            if (resetChecklistButton) {
+                resetChecklistButton.addEventListener('click', function() {
+                    document.querySelectorAll('.checklist-item input').forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                });
+            }
+
+            // Copy template functionality
+            document.querySelectorAll('.copy-template').forEach(button => {
+                button.addEventListener('click', function() {
+                    const templateType = this.getAttribute('data-template');
+                    let textToCopy = '';
+                    
+                    if (templateType === 'ncci') {
+                        const ncciAppeal = document.querySelector('#ncci-appeal div');
+                        if (ncciAppeal) {
+                            textToCopy = ncciAppeal.innerText;
+                        }
+                    } else if (templateType === 'modifier') {
+                        const modifierAppeal = document.querySelector('#modifier-appeal div');
+                        if (modifierAppeal) {
+                            textToCopy = modifierAppeal.innerText;
+                        }
+                    } else if (templateType === 'necessity') {
+                        const necessityAppeal = document.querySelector('#necessity-appeal div');
+                        if (necessityAppeal) {
+                            textToCopy = necessityAppeal.innerText;
+                        }
+                    }
+                    
+                    if (textToCopy) {
+                        navigator.clipboard.writeText(textToCopy).then(function() {
+                            alert('Template copied to clipboard!');
+                        }, function(err) {
+                            alert('Could not copy template: ' + err);
+                        });
+                    }
+                });
+            });
+
+            // Op Report Analyzer
+            const analyzeOpReportButton = document.getElementById('analyze-op-report');
+            if (analyzeOpReportButton) {
+                analyzeOpReportButton.addEventListener('click', function() {
+                    const opReportText = document.getElementById('op-report-text').value;
+                    const analysisDiv = document.getElementById('op-report-analysis');
+                    const resultsDiv = document.getElementById('analysis-results');
+                    
+                    if (!opReportText) {
+                        alert('Please paste an operative report');
+                        return;
+                    }
+                    
+                    // Simple analysis (in a real app, this would be more sophisticated)
+                    let analysis = '<ul>';
+                    
+                    // Check for laterality
+                    if (opReportText.includes('right') || opReportText.includes('Right')) {
+                        analysis += '<li>✓ Laterality specified: Right</li>';
+                    } else if (opReportText.includes('left') || opReportText.includes('Left')) {
+                        analysis += '<li>✓ Laterality specified: Left</li>';
+                    } else {
+                        analysis += '<li>⚠️ Laterality not clearly specified</li>';
+                    }
+                    
+                    // Check for specific procedures
+                    if (opReportText.includes('arthroscopy') || opReportText.includes('Arthroscopy')) {
+                        analysis += '<li>✓ Arthroscopic procedure identified</li>';
+                    }
+                    
+                    if (opReportText.includes('repair') || opReportText.includes('Repair')) {
+                        analysis += '<li>✓ Repair procedure identified</li>';
+                    }
+                    
+                    if (opReportText.includes('debridement') || opReportText.includes('Debridement')) {
+                        analysis += '<li>✓ Debridement procedure identified</li>';
+                    }
+                    
+                    analysis += '</ul>';
+                    
+                    resultsDiv.innerHTML = analysis;
+                    analysisDiv.style.display = 'block';
+                });
+            }
+
+            // Modifier Advisor
+            const getModifierAdviceButton = document.getElementById('get-modifier-advice');
+            if (getModifierAdviceButton) {
+                getModifierAdviceButton.addEventListener('click', function() {
+                    const primaryCpt = document.getElementById('primary-cpt').value;
+                    const secondaryCpt = document.getElementById('secondary-cpt').value;
+                    const scenario = document.getElementById('scenario').value;
+                    const adviceDiv = document.getElementById('modifier-advice');
+                    const resultsDiv = document.getElementById('advice-results');
+                    
+                    if (!primaryCpt) {
+                        alert('Please enter a primary CPT code');
+                        return;
+                    }
+                    
+                    let advice = '<ul>';
+                    
+                    // Basic modifier advice based on scenario
+                    if (secondaryCpt) {
+                        advice += '<li>Consider using modifier 59/XS if procedures are performed on separate anatomical sites</li>';
+                    }
+                    
+                    if (scenario.includes('separate') || scenario.includes('different')) {
+                        advice += '<li>Modifier 59 or X{EPSU} modifiers may be appropriate for distinct procedural services</li>';
+                    }
+                    
+                    if (scenario.includes('bilateral')) {
+                        advice += '<li>Use modifier 50 for bilateral procedures</li>';
+                    }
+                    
+                    if (scenario.includes('multiple')) {
+                        advice += '<li>Consider modifier 51 for multiple procedures</li>';
+                    }
+                    
+                    advice += '<li>Always verify with current NCCI edits and payer-specific guidelines</li>';
+                    advice += '</ul>';
+                    
+                    resultsDiv.innerHTML = advice;
+                    adviceDiv.style.display = 'block';
+                });
+            }
+
+            // Add hover effects to cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Keyboard navigation support
+            document.addEventListener('keydown', function(e) {
+                // Escape key closes modals
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+
+            console.log('OrthoCoder Pro Dashboard initialized successfully');
+        }
+    </script>
+</body>
+</html>
